@@ -1,0 +1,6 @@
+{
+  "name": "CreateX AI",
+  "description": "All-in-one multilingual AI creation studio for websites, images, posters, logos, social media, presentations, documents, and video.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

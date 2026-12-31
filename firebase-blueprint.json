@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and preferences stored under users/{uid}",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "language": { "type": "string", "enum": ["en", "mr", "hi"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "language", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "User-owned AI creation saved privately in Firestore",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["website", "webapp", "image", "poster", "logo", "social", "video", "presentation", "document", "content"] },
+        "language": { "type": "string", "enum": ["en", "mr", "hi"] },
+        "prompt": { "type": "string", "maxLength": 4000 },
+        "favorite": { "type": "boolean" },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "payloadJson": { "type": "string", "maxLength": 600000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "category", "language", "prompt", "favorite", "payloadJson", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Read-only client mirror of user subscription status",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "enum": ["free", "monthly_99", "quarterly_249"] },
+        "status": { "type": "string", "enum": ["none", "active", "expired"] },
+        "freeCreditsTotal": { "type": "integer" },
+        "freeCreditsUsed": { "type": "integer" },
+        "activatedAt": { "type": "string", "maxLength": 64 },
+        "expiresAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "planId", "status", "freeCreditsTotal", "freeCreditsUsed", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Razorpay payment ledger entry mirrored for user history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "enum": ["monthly_99", "quarterly_249"] },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "amountInr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["created", "verified", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "planId", "orderId", "amountInr", "status", "createdAt"]
+    },
+    "UsageRecord": {
+      "title": "UsageRecord",
+      "description": "Tracks AI generation credit consumption records",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tool": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["success", "failed"] },
+        "creditConsumed": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "tool", "status", "creditConsumed", "createdAt"]
+    },
+    "GenerationHistory": {
+      "title": "GenerationHistory",
+      "description": "User prompt history across tools",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tool": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "enum": ["en", "mr", "hi"] },
+        "prompt": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["success", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "tool", "language", "prompt", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Verified administrator allowlist entry",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["email", "active"]
+    },
+    "PricingConfigDoc": {
+      "title": "PricingConfigDoc",
+      "description": "Public subscription pricing configuration writable only by admins",
+      "type": "object",
+      "properties": {
+        "freeCredits": { "type": "integer" },
+        "monthlyPriceInr": { "type": "integer" },
+        "monthlyDurationDays": { "type": "integer" },
+        "quarterlyPriceInr": { "type": "integer" },
+        "quarterlyDurationDays": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["freeCredits", "monthlyPriceInr", "monthlyDurationDays", "quarterlyPriceInr", "quarterlyDurationDays", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and language/theme preferences"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Private AI creations owned by individual users"
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Subscription status mirrors protected from client-side privilege escalation"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment records protected from client tampering"
+    },
+    "/usageRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/UsageRecord" },
+      "description": "AI credit usage logs"
+    },
+    "/generationHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/GenerationHistory" },
+      "description": "User generation prompt history"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role documents"
+    },
+    "/pricingConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PricingConfigDoc" },
+      "description": "Configurable pricing values"
+    }
+  }
+}
